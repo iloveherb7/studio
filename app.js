@@ -15,6 +15,10 @@
     ],
     e: [["demo-1", "돌로 만든 다리가 600년을 버틴 이유", "rendering", "장면 영상", 34, 80, 2530], ["demo-2", "우물도 없는 성에서 버틴 47일", "review"], ["demo-3", "사막 한가운데의 얼음 창고", "done"]],
     s: [["트렌드 검색", "07:00"], ["주제 마감", "12:00"], ["대본 쓰기", "12:30"], ["대본 마감", "20:00"], ["영상 만들기", "21:00"]],
+    n: [["13:52", "광고 제한 예상: 폭력 범주 high\n비공개로만 올렸고 공개 예약을 걸지 않았습니다. 대본을 확인해 주세요.", 1],
+      ["07:02", "후보 주제 3개를 골랐습니다.\n확인할 일에서 오늘 만들 주제를 골라 주세요.", 0],
+      ["04:31", "백업을 마쳤습니다.\n보관한 편 2개, 검사 통과.", 0],
+      ["03:12", "어젯밤 영상 2편을 비공개로 올렸습니다.\n18:00, 20:00에 공개됩니다.", 0]],
   };
 
   function read() {
@@ -153,11 +157,18 @@
     return box;
   }
 
+  // 알림: 대화방에는 한 줄만 가고, 전체 글은 여기서 본다 (29.13절)
+  function news([time, text, urgent]) {
+    const [first, ...rest] = text.split("\n");
+    return el("li", urgent ? "warn" : "", "", badge(urgent ? "triangle-alert" : "bell", urgent ? "warn" : ""),
+      el("div", "", "", el("p", "", first), ...(rest.length ? [el("p", "small", rest.join("\n"))] : [])), el("time", "", time));
+  }
+
   function tool(sign, text, small, ...buttons) {
     return el("div", "tool", "", badge(sign), el("div", "", "", el("p", "", text), el("p", "small", small)), el("div", "pair", "", ...buttons));
   }
 
-  const TABS = ["asks", "plans", "days", "tools"];
+  const TABS = ["asks", "news", "plans", "days", "tools"];
   function show(name) {
     for (const t of TABS) {
       $(`p-${t}`).hidden = t !== name;
@@ -186,6 +197,9 @@
     if (d.more) $("p-asks").append(el("p", "small", `${d.more}개가 더 있습니다. 대화방에서 확인해 주세요.`));
     $("badge").textContent = d.a.length + (d.more || 0);
     $("badge").hidden = !d.a.length;
+    const notes = d.n || [];
+    $("p-news").append(notes.length ? el("ol", "card news", "", ...notes.map(news)) : empty("bell", "새 알림이 없습니다", "하루 동안 받은 알림이 여기에 나옵니다."));
+    $("news-dot").hidden = !notes.some((n) => n[2]);
     $("p-plans").append(...(d.e.length ? d.e.map((e) => plan(e, d)) : [empty("moon", "진행 중인 영상이 없습니다", "주제를 정하면 여기에 나옵니다.")]));
     const next = d.s.findIndex(([, time]) => time > d.c);
     $("days").append(...d.s.map(([name, time], i) => el("li", i === next ? "next" : next < 0 || i < next ? "past" : "", "", el("span", "", name), el("b", "", time))));
@@ -200,7 +214,8 @@
     $("panic").hidden = !!d.x;
     $("foot").textContent = `Mac 남은 공간 ${d.r[1]}GB. 단추를 누르면 창이 닫히고 결과가 대화방에 나옵니다.${demo ? " 지금은 예시 화면입니다." : ""}`;
     $("main").hidden = $("tabs").hidden = false;
-    show(d.a.length ? "asks" : "plans");
+    const want = demo && location.hash.slice(6); // 예시 화면에서 탭을 골라 열기: #demo-news
+    show(TABS.includes(want) ? want : d.a.length ? "asks" : notes.length ? "news" : "plans");
   }
 
   $("ask-no").addEventListener("click", () => $("ask").close());
@@ -212,9 +227,9 @@
     $(`t-${t}`).setAttribute("aria-controls", `p-${t}`);
     $(`t-${t}`).addEventListener("click", () => show(t));
     $(`t-${t}`).addEventListener("keydown", (e) => {
-      const step = { ArrowRight: 1, ArrowLeft: 3 }[e.key];
+      const step = { ArrowRight: 1, ArrowLeft: TABS.length - 1 }[e.key];
       if (!step) return;
-      const to = TABS[(i + step) % 4];
+      const to = TABS[(i + step) % TABS.length];
       show(to);
       $(`t-${to}`).focus();
     });

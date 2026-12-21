@@ -108,11 +108,21 @@ header :focus-visible { outline-color: var(--surface); }
 .alert.bad { background: var(--danger-soft); color: var(--danger); }
 #foot { margin-top: 16px; font-size: 14px; color: var(--text-3); }
 
+.news { padding: 4px 16px; }
+.news li { display: flex; gap: 12px; align-items: flex-start; padding-block: 14px; }
+.news li + li { border-top: 1px solid var(--line); }
+.news li > div:not(.badge) { flex: 1; }
+.news li p:first-child { font-weight: 600; line-height: 1.4; }
+.news li .small { white-space: pre-line; margin-top: 4px; }
+.news time { font-size: 13px; color: var(--text-3); white-space: nowrap; }
+.news li.warn p:first-child { color: var(--warn); }
+
 /* 아래쪽 탭 */
 #tabs { position: fixed; inset: auto 0 0; display: flex; padding: 4px max(8px, calc(50vw - 272px)) calc(4px + var(--foot)); background: var(--surface); border-top: 1px solid var(--line); }
 #tabs button { position: relative; flex: 1; display: grid; justify-items: center; gap: 2px; padding: 8px 0 6px; border: 0; border-radius: 8px; background: none; color: var(--text-3); font-size: 12px; }
 #tabs .ic { width: 24px; height: 24px; }
 #tabs [aria-selected=true] { color: var(--accent); font-weight: 700; }
+.dot { position: absolute; top: 6px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
 #badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; padding-inline: 5px; border-radius: 9px; background: var(--danger); color: var(--surface); font: 700 12px/18px "Studio Sans", sans-serif; }
 
 dialog { margin: auto; width: min(340px, calc(100vw - 40px)); border: 0; border-radius: 12px; padding: 24px 20px 20px; color: var(--text); background: var(--surface); }

@@ -13,6 +13,7 @@
 </head>
 <body>
 <svg id="icons" width="0" height="0" aria-hidden="true">
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
 <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol>
 <symbol id="i-clapperboard" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /> <path d="m6.2 5.3 3.1 3.9" /> <path d="m12.4 3.4 3.1 4" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></symbol>
@@ -43,6 +44,7 @@
 <main id="main" hidden>
   <p id="alert" class="alert" hidden><svg class="ic"><use href="#i-triangle-alert"/></svg><span></span></p>
   <section id="p-asks" role="tabpanel" aria-labelledby="t-asks"></section>
+  <section id="p-news" role="tabpanel" aria-labelledby="t-news" hidden></section>
   <section id="p-plans" role="tabpanel" aria-labelledby="t-plans" hidden></section>
   <section id="p-days" role="tabpanel" aria-labelledby="t-days" hidden><ol id="days" class="card"></ol></section>
   <section id="p-tools" role="tabpanel" aria-labelledby="t-tools" hidden><div id="tools" class="card"></div>
@@ -51,6 +53,7 @@
 </main>
 <nav id="tabs" role="tablist" hidden>
   <button id="t-asks" role="tab" type="button"><svg class="ic"><use href="#i-user-check"/></svg>확인할 일<i id="badge" hidden></i></button>
+  <button id="t-news" role="tab" type="button"><svg class="ic"><use href="#i-bell"/></svg>알림<i id="news-dot" class="dot" hidden></i></button>
   <button id="t-plans" role="tab" type="button"><svg class="ic"><use href="#i-clapperboard"/></svg>영상</button>
   <button id="t-days" role="tab" type="button"><svg class="ic"><use href="#i-calendar-clock"/></svg>일정</button>
   <button id="t-tools" role="tab" type="button"><svg class="ic"><use href="#i-settings"/></svg>조작</button>
