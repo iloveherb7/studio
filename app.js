@@ -10,7 +10,7 @@
   const SAMPLE = {
     v: 1, t: Math.floor(Date.now() / 1000) - 60, c: "14:20", m: "waiting", z: 0, x: 0, r: ["", 412],
     a: [
-      { i: "t1", k: "topic", o: ["하룻밤에 사라진 호수", "바위산에 갇힌 수천 명", "천 년 동안 꺼지지 않은 불"] },
+      { i: "t1", k: "topic", o: ["하룻밤에 사라진 호수", "바위산에 갇힌 수천 명", "천 년 동안 꺼지지 않은 불"], p: [10, 1] },
       { i: "s1", k: "script", t: "대본을 확인해 주세요.\n제목: 우물도 없는 성에서 버틴 47일\n장면 80개, 예상 길이 10분 2초", b: [["승인", "approve"], ["다음 날로", "next_day"], ["만들지 않기", "reject"]] },
     ],
     e: [["demo-1", "돌로 만든 다리가 600년을 버틴 이유", "rendering", "장면 영상", 34, 80, 2530], ["demo-2", "우물도 없는 성에서 버틴 47일", "review"], ["demo-3", "사막 한가운데의 얼음 창고", "done"]],
@@ -114,7 +114,13 @@
     const [name, sign] = KIND[a.k] || ["확인", "user-check"];
     const box = el("div", "card ask", "", el("div", "top", "", badge(sign, "warn"), el("h2", "", name)));
     if (a.k === "topic") {
-      const go = button("이 주제로 만들기", "primary", () => send(`a:${a.i}:approve:${box.querySelector("input:checked").value}`));
+      const value = (name) => box.querySelector(`input[name="${name}-${n}"]:checked`)?.value;
+      const order = () => {
+        const base = `a:${a.i}:approve:${value("topic")}`;
+        if (!a.p) return base;
+        return `${base}:${value("min")}:${value("form") === "one" ? 1 : value("eps")}`;
+      };
+      const go = button("이 주제로 만들기", "primary", () => send(order()));
       go.disabled = true;
       a.o.forEach((topic, i) => {
         const input = el("input");
@@ -122,6 +128,7 @@
         input.addEventListener("change", () => { go.disabled = false; });
         box.append(el("label", "pick", "", input, el("span", "", topic), icon("circle-check")));
       });
+      if (a.p) box.append(...planner(a.p, n));
       box.append(el("div", "row", "", go, button("오늘 쉬기", "", () => confirm("오늘은 쉴까요?", "오늘은 영상을 만들지 않습니다.", "쉬기", `a:${a.i}:reject`))));
       return box;
     }
@@ -134,6 +141,31 @@
     });
     box.append(row);
     return box;
+  }
+
+  // 편당 길이·단편/연재·회차 (docs/27 27.1). 기본값은 장르 설정이고, 고른 값은 이 편(연재면 시리즈 전체)에만 쓴다.
+  const MINUTES = [1, 3, 5, 10, 15, 20, 30, 45, 60], EPISODES = [3, 5, 8, 12, 20];
+  function chips(name, items, chosen, label) {
+    const row = el("div", "chips");
+    row.setAttribute("role", "radiogroup");
+    row.setAttribute("aria-label", label);
+    items.forEach(([value, text]) => {
+      const input = el("input");
+      Object.assign(input, { type: "radio", name, value, checked: String(value) === String(chosen) });
+      row.append(el("label", "chip", "", input, el("span", "", text)));
+    });
+    return row;
+  }
+  function planner([minutes, episodes], n) {
+    const near = MINUTES.reduce((a, b) => Math.abs(b - minutes) < Math.abs(a - minutes) ? b : a);
+    const many = episodes > 1, eps = EPISODES.includes(episodes) ? episodes : 5;
+    const count = chips(`eps-${n}`, EPISODES.map((e) => [e, `${e}회`]), eps, "회차 수");
+    const countBox = el("div", "", "", el("p", "small cap", "회차 수"), count);
+    countBox.hidden = !many;
+    const form = chips(`form-${n}`, [["one", "단편"], ["many", "연재"]], many ? "many" : "one", "단편 또는 연재");
+    form.addEventListener("change", () => { countBox.hidden = form.querySelector(":checked").value === "one"; });
+    return [el("p", "small cap", "편당 길이 (3분 이하는 세로 쇼츠)"), chips(`min-${n}`, MINUTES.map((m) => [m, `${m}분`]), near, "편당 길이"),
+      el("p", "small cap", "형식"), form, countBox];
   }
 
   function empty(sign, title, text) {
