@@ -86,7 +86,7 @@
   // 상태 → [이름, 색, 아이콘]
   const STATE = { queued: ["대본 쓸 차례", "", "clock"], scripting: ["대본 쓰는 중", "go", "file-text"], review: ["대본 승인 대기", "warn", "user-check"],
     approved: ["영상 만들 차례", "", "clock"], rendering: ["영상 만드는 중", "go", "play"], done: ["다 만듦", "go", "circle-check"], failed: ["멈춤", "bad", "octagon-alert"] };
-  const KIND = { topic: ["오늘 만들 주제", "sparkles"], script: ["대본 승인", "file-text"], kids: ["아동용 확인", "user-check"], comment: ["댓글 확인", "send"] };
+  const KIND = { topic: ["오늘 만들 주제", "sparkles"], script: ["대본 승인", "file-text"], kids: ["아동용 확인", "user-check"], comment: ["댓글 확인", "send"], blog: ["블로그 원고", "file-text"], sns: ["SNS 게시물", "send"] };
 
   function head(d) {
     const busy = d.e.find((e) => e[2] === "rendering" || e[2] === "scripting");
