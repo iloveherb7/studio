@@ -12,10 +12,12 @@
     a: [
       { i: "t1", k: "topic", o: ["하룻밤에 사라진 호수", "바위산에 갇힌 수천 명", "천 년 동안 꺼지지 않은 불"], p: [10, 1] },
       { i: "s1", k: "script", t: "대본을 확인해 주세요.\n제목: 우물도 없는 성에서 버틴 47일\n장면 80개, 예상 길이 10분 2초", b: [["승인", "approve"], ["다음 날로", "next_day"], ["만들지 않기", "reject"]] },
+      { i: "thumb-demo-1", k: "thumb", t: "썸네일을 골라 주세요: 돌로 만든 다리가 600년을 버틴 이유\n대화방에 보낸 그림의 번호를 누르세요. AI 추천은 2번이고, 고르지 않으면 2번을 씁니다. 올린 뒤에 골라도 유튜브 썸네일이 바뀝니다.", h: 1, b: [["1번", "approve:0"], ["2번", "approve:1"], ["3번", "approve:2"]] },
+      { i: "title-demo-1", k: "title", t: "제목을 골라 주세요 (점수 순):\n1. 돌로 만든 다리가 600년을 버틴 이유\n2. 600년 된 돌다리, 무너지지 않는 비밀은 무엇일까\n3. 시멘트 없이 쌓은 다리가 지금도 서 있는 까닭\n고르지 않으면 1번을 씁니다. 올린 뒤에 골라도 유튜브 제목이 바뀝니다.", b: [["1번", "approve:0"], ["2번", "approve:1"], ["3번", "approve:2"]] },
     ],
     e: [["demo-1", "돌로 만든 다리가 600년을 버틴 이유", "rendering", "장면 영상", 34, 80, 2530], ["demo-2", "우물도 없는 성에서 버틴 47일", "review"], ["demo-3", "사막 한가운데의 얼음 창고", "done"]],
     s: [["트렌드 검색", "07:00"], ["주제 마감", "12:00"], ["대본 쓰기", "12:30"], ["대본 마감", "20:00"], ["영상 만들기", "21:00"]],
-    n: [["13:52", "광고 제한 예상: 폭력 범주 high\n비공개로만 올렸고 공개 예약을 걸지 않았습니다. 대본을 확인해 주세요.", 1],
+    n: [["13:52", "광고 제한 예상: 폭력 범주 높음\n비공개로만 올렸고 공개 예약을 걸지 않았습니다. 대본을 확인해 주세요.", 1],
       ["07:02", "후보 주제 3개를 골랐습니다.\n확인할 일에서 오늘 만들 주제를 골라 주세요.", 0],
       ["04:31", "백업을 마쳤습니다.\n보관한 편 2개, 검사 통과.", 0],
       ["03:12", "어젯밤 영상 2편을 비공개로 올렸습니다.\n18:00, 20:00에 공개됩니다.", 0]],
@@ -86,7 +88,7 @@
   // 상태 → [이름, 색, 아이콘]
   const STATE = { queued: ["대본 쓸 차례", "", "clock"], scripting: ["대본 쓰는 중", "go", "file-text"], review: ["대본 승인 대기", "warn", "user-check"],
     approved: ["영상 만들 차례", "", "clock"], rendering: ["영상 만드는 중", "go", "play"], done: ["다 만듦", "go", "circle-check"], failed: ["멈춤", "bad", "octagon-alert"] };
-  const KIND = { topic: ["오늘 만들 주제", "sparkles"], script: ["대본 승인", "file-text"], kids: ["아동용 확인", "user-check"], comment: ["댓글 확인", "send"], blog: ["블로그 원고", "file-text"], sns: ["SNS 게시물", "send"] };
+  const KIND = { topic: ["오늘 만들 주제", "sparkles"], script: ["대본 승인", "file-text"], kids: ["아동용 확인", "user-check"], comment: ["댓글 확인", "send"], blog: ["블로그 원고", "file-text"], sns: ["SNS 게시물", "send"], thumb: ["썸네일 고르기", "image"], title: ["제목 고르기", "file-text"], sponsor: ["협찬 확인", "user-check"], care: ["채널 설정 점검", "user-check"], voices: ["연재 목소리", "user-check"] };
 
   function head(d) {
     const busy = d.e.find((e) => e[2] === "rendering" || e[2] === "scripting");
@@ -117,27 +119,37 @@
       const value = (name) => box.querySelector(`input[name="${name}-${n}"]:checked`)?.value;
       const order = () => {
         const base = `a:${a.i}:approve:${value("topic")}`;
-        if (!a.p) return base;
-        return `${base}:${value("min")}:${value("form") === "one" ? 1 : value("eps")}`;
+        const full = value("look") === "full" ? ":v" : "";  // 100% 동영상 (docs/34)
+        if (!a.p) return full ? `${base}::${full}` : base;
+        return `${base}:${value("min")}:${value("form") === "one" ? 1 : value("eps")}${full}`;
       };
       const go = button("이 주제로 만들기", "primary", () => send(order()));
+      const need = el("p", "small", "위에서 주제를 먼저 골라 주세요.");
+      need.id = `need-${n}`;
+      go.setAttribute("aria-describedby", need.id);
       go.disabled = true;
       a.o.forEach((topic, i) => {
         const input = el("input");
         Object.assign(input, { type: "radio", name: `topic-${n}`, id: `topic-${n}-${i}`, value: i });
-        input.addEventListener("change", () => { go.disabled = false; });
+        input.addEventListener("change", () => { go.disabled = false; need.hidden = true; });
         box.append(el("label", "pick", "", input, el("span", "", topic), icon("circle-check")));
       });
       if (a.p) box.append(...planner(a.p, n));
+      const look = chips(`look-${n}`, [["some", "핵심 장면만"], ["full", "모든 장면"]], "some", "움직이는 영상");
+      const slow = el("p", "small", "모든 장면을 동영상으로 만들면 영상 시간이 약 5배라 하룻밤에 끝나지 않을 수 있습니다.");
+      slow.hidden = true;
+      look.addEventListener("change", () => { slow.hidden = value("look") !== "full"; });
+      box.append(el("p", "small cap", "움직이는 영상"), look, slow, need);
       box.append(el("div", "row", "", go, button("오늘 쉬기", "", () => confirm("오늘은 쉴까요?", "오늘은 영상을 만들지 않습니다.", "쉬기", `a:${a.i}:reject`))));
       return box;
     }
     box.append(el("p", "say", a.t));
     if (a.cut) box.append(el("p", "small", "글이 길어 줄였습니다. 전체 글은 대화방에 있습니다."));
     const row = el("div", "row");
+    const best = a.h ?? (a.k === "kids" || a.k === "thumb" ? -1 : 0); // 강조할 단추. 썸네일은 AI가 권한 번호
     a.b.forEach(([label, what], i) => {
       const order = `a:${a.i}:${what}`;
-      row.append(button(label, i === 0 && a.k !== "kids" ? "primary" : "", () => what === "reject" ? confirm(`${label}로 정할까요?`, "정한 뒤에는 되돌릴 수 없습니다.", label, order) : send(order)));
+      row.append(button(i === a.h ? `${label} 추천` : label, i === best ? "primary" : "", () => what === "reject" ? confirm(`${label}로 정할까요?`, "정한 뒤에는 되돌릴 수 없습니다.", label, order) : send(order)));
     });
     box.append(row);
     return box;
@@ -202,6 +214,7 @@
 
   const TABS = ["asks", "news", "plans", "days", "tools"];
   function show(name) {
+    document.querySelector("header").classList.toggle("slim", name !== "asks" && !$("film").hidden); // 다른 탭에서는 머리를 한 줄로
     for (const t of TABS) {
       $(`p-${t}`).hidden = t !== name;
       $(`t-${t}`).setAttribute("aria-selected", t === name);
