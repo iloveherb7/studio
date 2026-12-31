@@ -23,6 +23,9 @@
       ["03:12", "어젯밤 영상 2편을 비공개로 올렸습니다.\n18:00, 20:00에 공개됩니다.", 0]],
   };
 
+  const HITS = { g: "WW", d: 30, k: "28", f: "12.31 09:00", c: [["", "기본 채널"], ["UCxxxxxxxxxxxxxxxxxxxxxx", "둘째 채널"]],
+    h: ["demo00000012410000|거대한 굴착기가 움직이는 법", "demo0000002960000|새 노트북 한 달 사용기", "demo0000003812000|금은 어떻게 녹일까"] };
+
   function read() {
     if (demo) return SAMPLE;
     const found = location.hash.match(/[#&]s=([\w-]+)/);
@@ -212,7 +215,82 @@
     return el("div", "tool", "", badge(sign), el("div", "", "", el("p", "", text), el("p", "small", small)), el("div", "pair", "", ...buttons));
   }
 
-  const TABS = ["asks", "news", "plans", "days", "tools"];
+  // ── 인기 (CLAUDE_TREND_GLOBAL 8G.7). 목록은 popular.py와 같다 (tests/unit/test_miniapp.py가 확인) ──
+  const PLACES = [["WW", "전 세계"], ["KR", "한국"], ["US", "미국"], ["GB", "영국"], ["IN", "인도"], ["MX", "멕시코"], ["ES", "스페인"], ["SA", "사우디아라비아"], ["EG", "이집트"], ["FR", "프랑스"], ["JP", "일본"]];
+  const CATS = [["1", "영화·애니메이션", "cinema"], ["10", "음악", "music"], ["15", "반려동물·동물", "animal"], ["22", "인물·블로그", "biography"], ["24", "엔터테인먼트", "yadam"], ["25", "뉴스·정치", "news"], ["26", "노하우·스타일", "miniature"], ["27", "교육", "explainer"], ["28", "과학기술", "engineering"],
+    ["2", "자동차", ""], ["17", "스포츠", ""], ["19", "여행·이벤트", ""], ["20", "게임", ""], ["23", "코미디", ""], ["29", "비영리·사회운동", ""]];
+  const STYLES = [["general", "일반 다큐"], ["engineering", "공학"], ["history", "역사"], ["cinema", "영화형"], ["yadam", "야담"], ["sageuk", "사극"], ["drama", "드라마"], ["news", "뉴스"], ["miniature", "미니어처"], ["explainer", "해설형"], ["animal", "반려동물"], ["music", "음악"], ["biography", "인물"], ["health", "건강"], ["novel", "소설"], ["review", "IT 리뷰"]];
+  const picked = (box, name) => [...box.querySelectorAll(`input[name="${name}"]:checked`)].map((x) => x.value);
+  const views = (n) => n >= 1e8 ? `${(n / 1e8).toFixed(1)}억회` : n >= 1e4 ? `${(n / 1e4).toFixed(n < 1e5 ? 1 : 0)}만회` : `${n}회`;
+  const watch = (id) => { const url = `https://www.youtube.com/watch?v=${id}`; if (inside) tg.openLink(url); else window.open(url, "_blank", "noopener"); };
+
+  function gather(d) {
+    const on = (d.q || "WW").split(","), dub = (d.u || "").split(",");
+    const box = el("div", "card ask", "", el("div", "top", "", badge("sparkles", "go"), el("h2", "", "인기 영상 모으기")), el("p", "small cap", "모을 나라 (여러 개 체크)"));
+    const row = el("div", "chips");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "모을 나라");
+    PLACES.forEach(([code, name]) => {
+      const input = el("input");
+      Object.assign(input, { type: "checkbox", name: "place", value: code, checked: on.includes(code) });
+      row.append(el("label", dub.includes(code) ? "chip tick dub" : "chip tick", "", input, icon("circle-check"), el("span", "", name)));
+    });
+    const go = button("체크한 나라 모으기", "primary", () => send(`p:f:${picked(box, "days")[0]}:${picked(box, "place").join(",")}`));
+    const note = el("p", "small");
+    const count = () => {
+      const n = picked(box, "place").length;
+      go.disabled = !n;
+      note.textContent = n ? `${n}곳에 검색을 ${n * CATS.length}번쯤 씁니다. 하루에 쓸 수 있는 검색이 정해져 있어 네 곳부터는 다 모으지 못할 수 있습니다.` : "나라를 하나 이상 체크해 주세요.";
+    };
+    row.addEventListener("change", count);
+    box.append(row, ...(d.u ? [el("p", "small", "초록 글자는 더빙을 켠 언어의 나라입니다.")] : []),
+      el("p", "small cap", "기간"), chips("days", [[7, "최근 7일"], [30, "최근 30일"]], d.p ? d.p.d : 30, "기간"), note, el("div", "row", "", go));
+    count();
+    return box;
+  }
+
+  function browse(d) {
+    const p = d.p || { g: (d.q || "WW").split(",")[0], d: 30, k: "1" };
+    const box = el("div", "card ask", "", el("div", "top", "", badge("clapperboard"), el("h2", "", "모은 순위 보기")));
+    const cats = chips("cat", CATS.map(([id, name]) => [id, name]), p.k, "카테고리");
+    CATS.forEach(([, , ready], i) => { if (ready) cats.children[i].classList.add("ready"); });
+    box.append(el("p", "small cap", "나라"), chips("see", PLACES, p.g, "나라"), el("p", "small cap", "카테고리 (초록은 장르가 준비된 것)"), cats,
+      el("div", "row", "", button("순위 보기", "", () => send(`p:s:${picked(box, "see")[0]}:${p.d}:${picked(box, "cat")[0] || p.k}`))));
+    return box;
+  }
+
+  function hit(text, i, p) {
+    const id = text.slice(0, 11), bar = text.indexOf("|"), title = text.slice(bar + 1);
+    const pic = el("img");
+    Object.assign(pic, { src: `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`, alt: "", loading: "lazy", width: 320, height: 180 });
+    return el("li", "", "", pic, el("p", "", `${i + 1}. ${title}`), el("p", "small", `조회수 ${views(Number(text.slice(11, bar)))}`),
+      el("div", "row", "", button("영상 보기", "", () => watch(id)), button("같은 방식으로 만들기", "primary", () => make(id, title, p))));
+  }
+
+  function make(id, title, p) {
+    const box = $("make-form"), style = (CATS.find(([k]) => k === p.k) || [])[2] || "general";
+    $("make-title").textContent = title;
+    box.replaceChildren(el("p", "small cap", "장르"), chips("style", STYLES, style, "장르"),
+      el("p", "small cap", "길이"), chips("long", [[0, "원본과 비슷하게"], ...MINUTES.filter((m) => m <= 30).map((m) => [m, `${m}분`])], 0, "길이"),
+      el("p", "small cap", "올릴 채널"), chips("channel", p.c, p.c[0][0], "올릴 채널"));
+    yesMake = () => send(`p:m:${id}:${picked(box, "style")[0]}:${picked(box, "long")[0]}:${picked(box, "channel")[0]}`);
+    $("make").showModal();
+  }
+  let yesMake = () => {};
+
+  function popular(d) {
+    const p = d.p, box = $("p-popular");
+    if (!p) return box.append(gather(d), browse(d));
+    const name = (list, key) => (list.find(([k]) => k === key) || [, ""])[1];
+    $("kicker").textContent = `${name(PLACES, p.g)}, 최근 ${p.d}일`;
+    $("title").textContent = `${name(CATS, p.k) || "인기"} 조회수 상위`;
+    $("sub").textContent = p.f ? `${p.f}에 모은 순위입니다.` : "아직 모으지 않았습니다.";
+    if (p.h.length) box.append(el("ol", "card hits", "", ...p.h.map((h, i) => hit(h, i, p))));
+    else box.append(empty("sparkles", "보여 줄 영상이 없습니다", p.f ? "이 카테고리에서 찾은 영상이 없습니다." : "아래에서 나라를 체크하고 모아 주세요."));
+    box.append(browse(d), gather(d), el("div", "row", "", button("제작실 처음으로", "", () => send("/app"))));
+  }
+
+  const TABS = ["asks", "news", "plans", "popular", "days", "tools"];
   function show(name) {
     document.querySelector("header").classList.toggle("slim", name !== "asks" && !$("film").hidden); // 다른 탭에서는 머리를 한 줄로
     for (const t of TABS) {
@@ -228,6 +306,7 @@
   }
 
   function draw(d) {
+    if (demo && location.hash === "#demo-hits") d = { ...d, e: [], p: HITS };
     const old = Date.now() / 1000 - d.t > 1800;
     const tick = () => { $("asof").textContent = `${d.c} (${age(d.t)})`; };
     tick();
@@ -258,13 +337,18 @@
     $("tools").hidden = !!d.x;
     $("panic").hidden = !!d.x;
     $("foot").textContent = `Mac 남은 공간 ${d.r[1]}GB. 단추를 누르면 창이 닫히고 결과가 대화방에 나옵니다.${demo ? " 지금은 예시 화면입니다." : ""}`;
-    $("main").hidden = $("tabs").hidden = false;
+    popular(d);
+    $("main").hidden = false;
+    $("tabs").hidden = !!d.p; // 순위를 담은 단추에는 다른 상태가 없다
+    if (d.p) return show("popular");
     const want = demo && location.hash.slice(6); // 예시 화면에서 탭을 골라 열기: #demo-news
     show(TABS.includes(want) ? want : d.a.length ? "asks" : notes.length ? "news" : "plans");
   }
 
   $("ask-no").addEventListener("click", () => $("ask").close());
   $("ask-yes").addEventListener("click", () => { $("ask").close(); yes(); });
+  $("make-no").addEventListener("click", () => $("make").close());
+  $("make-yes").addEventListener("click", () => { $("make").close(); yesMake(); });
   $("panic").addEventListener("click", () => confirm("긴급 정지할까요?", "모든 제작과 업로드가 멈춥니다. 푸는 것은 Mac에서만 할 수 있습니다.", "긴급 정지", "/panic", true));
   $("refresh").addEventListener("click", () => send("/app"));
 
