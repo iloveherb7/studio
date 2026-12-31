@@ -216,7 +216,9 @@
   }
 
   // ── 인기 (CLAUDE_TREND_GLOBAL 8G.7). 목록은 popular.py와 같다 (tests/unit/test_miniapp.py가 확인) ──
-  const PLACES = [["WW", "전 세계"], ["KR", "한국"], ["US", "미국"], ["GB", "영국"], ["IN", "인도"], ["MX", "멕시코"], ["ES", "스페인"], ["SA", "사우디아라비아"], ["EG", "이집트"], ["FR", "프랑스"], ["JP", "일본"]];
+  const WORLD = [["아시아",[["KR","한국","ko"],["JP","일본","ja"],["TW","대만","zh-Hant"],["HK","홍콩","zh-Hant"],["MO","마카오","zh-Hant"],["MN","몽골","mn"],["VN","베트남","vi"],["TH","태국","th"],["PH","필리핀","tl"],["ID","인도네시아","id"],["MY","말레이시아","ms"],["SG","싱가포르","en"],["BN","브루나이","ms"],["KH","캄보디아","km"],["LA","라오스","lo"],["MM","미얀마","my"],["TL","동티모르","pt"],["IN","인도","hi"],["PK","파키스탄","ur"],["BD","방글라데시","bn"],["LK","스리랑카","si"],["NP","네팔","ne"],["BT","부탄","dz"],["MV","몰디브","dv"],["AF","아프가니스탄","fa"],["KZ","카자흐스탄","kk"],["KG","키르기스스탄","ky"],["UZ","우즈베키스탄","uz"],["TJ","타지키스탄","tg"],["GE","조지아","ka"],["AM","아르메니아","hy"],["AZ","아제르바이잔","az"],["TR","튀르키예","tr"],["SA","사우디아라비아","ar"],["AE","아랍에미리트","ar"],["QA","카타르","ar"],["KW","쿠웨이트","ar"],["BH","바레인","ar"],["OM","오만","ar"],["YE","예멘","ar"],["JO","요르단","ar"],["LB","레바논","ar"],["IQ","이라크","ar"],["SY","시리아","ar"],["PS","팔레스타인","ar"],["IL","이스라엘","he"],["CY","키프로스","el"]]],["유럽",[["GB","영국","en"],["IE","아일랜드","en"],["FR","프랑스","fr"],["DE","독일","de"],["AT","오스트리아","de"],["CH","스위스","de"],["BE","벨기에","nl"],["NL","네덜란드","nl"],["LU","룩셈부르크","fr"],["ES","스페인","es"],["PT","포르투갈","pt"],["IT","이탈리아","it"],["GR","그리스","el"],["MT","몰타","en"],["AD","안도라","es"],["MC","모나코","fr"],["SM","산마리노","it"],["LI","리히텐슈타인","de"],["DK","덴마크","da"],["SE","스웨덴","sv"],["NO","노르웨이","no"],["FI","핀란드","fi"],["IS","아이슬란드","is"],["PL","폴란드","pl"],["CZ","체코","cs"],["SK","슬로바키아","sk"],["HU","헝가리","hu"],["SI","슬로베니아","sl"],["HR","크로아티아","hr"],["BA","보스니아","bs"],["RS","세르비아","sr"],["ME","몬테네그로","sr"],["MK","북마케도니아","mk"],["AL","알바니아","sq"],["BG","불가리아","bg"],["RO","루마니아","ro"],["MD","몰도바","ro"],["UA","우크라이나","uk"],["BY","벨라루스","ru"],["RU","러시아","ru"],["EE","에스토니아","et"],["LV","라트비아","lv"],["LT","리투아니아","lt"]]],["북아메리카",[["US","미국","en"],["CA","캐나다","en"],["MX","멕시코","es"],["GT","과테말라","es"],["HN","온두라스","es"],["SV","엘살바도르","es"],["NI","니카라과","es"],["CR","코스타리카","es"],["PA","파나마","es"],["BZ","벨리즈","en"],["CU","쿠바","es"],["DO","도미니카 공화국","es"],["PR","푸에르토리코","es"],["JM","자메이카","en"],["HT","아이티","fr"],["BS","바하마","en"],["BB","바베이도스","en"],["TT","트리니다드 토바고","en"],["GD","그레나다","en"],["LC","세인트루시아","en"],["VC","세인트빈센트","en"],["AG","앤티가 바부다","en"],["DM","도미니카 연방","en"],["KN","세인트키츠","en"]]],["남아메리카",[["BR","브라질","pt"],["AR","아르헨티나","es"],["CL","칠레","es"],["CO","콜롬비아","es"],["PE","페루","es"],["VE","베네수엘라","es"],["EC","에콰도르","es"],["BO","볼리비아","es"],["PY","파라과이","es"],["UY","우루과이","es"],["GY","가이아나","en"],["SR","수리남","nl"]]],["아프리카",[["EG","이집트","ar"],["LY","리비아","ar"],["TN","튀니지","ar"],["DZ","알제리","ar"],["MA","모로코","ar"],["SD","수단","ar"],["MR","모리타니","ar"],["SO","소말리아","so"],["DJ","지부티","fr"],["ER","에리트레아","en"],["ET","에티오피아","am"],["KE","케냐","sw"],["TZ","탄자니아","sw"],["UG","우간다","en"],["RW","르완다","en"],["BI","부룬디","fr"],["SS","남수단","en"],["NG","나이지리아","en"],["GH","가나","en"],["SL","시에라리온","en"],["LR","라이베리아","en"],["GM","감비아","en"],["SN","세네갈","fr"],["ML","말리","fr"],["BF","부르키나파소","fr"],["NE","니제르","fr"],["TD","차드","fr"],["CI","코트디부아르","fr"],["GN","기니","fr"],["TG","토고","fr"],["BJ","베냉","fr"],["CM","카메룬","fr"],["GA","가봉","fr"],["CG","콩고","fr"],["CD","콩고민주공화국","fr"],["CF","중앙아프리카","fr"],["MG","마다가스카르","fr"],["KM","코모로","fr"],["GQ","적도 기니","es"],["GW","기니비사우","pt"],["CV","카보베르데","pt"],["ST","상투메 프린시페","pt"],["AO","앙골라","pt"],["MZ","모잠비크","pt"],["ZA","남아프리카공화국","en"],["NA","나미비아","en"],["BW","보츠와나","en"],["ZM","잠비아","en"],["ZW","짐바브웨","en"],["MW","말라위","en"],["LS","레소토","en"],["SZ","에스와티니","en"],["MU","모리셔스","en"],["SC","세이셸","en"]]],["오세아니아",[["AU","호주","en"],["NZ","뉴질랜드","en"],["PG","파푸아뉴기니","en"],["FJ","피지","en"],["SB","솔로몬 제도","en"],["VU","바누아투","en"],["WS","사모아","en"],["TO","통가","en"],["KI","키리바시","en"],["TV","투발루","en"],["NR","나우루","en"],["PW","팔라우","en"],["FM","미크로네시아","en"],["MH","마셜 제도","en"]]]];
+  const PICKS = ["KR", "US", "GB", "IN", "MX", "ES", "SA", "EG", "FR", "JP"];
+  const PLACES = [["WW", "전 세계", ""], ...WORLD.flatMap(([, rows]) => rows)];
   const CATS = [["1", "영화·애니메이션", "cinema"], ["10", "음악", "music"], ["15", "반려동물·동물", "animal"], ["22", "인물·블로그", "biography"], ["24", "엔터테인먼트", "yadam"], ["25", "뉴스·정치", "news"], ["26", "노하우·스타일", "miniature"], ["27", "교육", "explainer"], ["28", "과학기술", "engineering"],
     ["2", "자동차", ""], ["17", "스포츠", ""], ["19", "여행·이벤트", ""], ["20", "게임", ""], ["23", "코미디", ""], ["29", "비영리·사회운동", ""]];
   const STYLES = [["general", "일반 다큐"], ["engineering", "공학"], ["history", "역사"], ["cinema", "영화형"], ["yadam", "야담"], ["sageuk", "사극"], ["drama", "드라마"], ["news", "뉴스"], ["miniature", "미니어처"], ["explainer", "해설형"], ["animal", "반려동물"], ["music", "음악"], ["biography", "인물"], ["health", "건강"], ["novel", "소설"], ["review", "IT 리뷰"]];
@@ -224,38 +226,64 @@
   const views = (n) => n >= 1e8 ? `${(n / 1e8).toFixed(1)}억회` : n >= 1e4 ? `${(n / 1e4).toFixed(n < 1e5 ? 1 : 0)}만회` : `${n}회`;
   const watch = (id) => { const url = `https://www.youtube.com/watch?v=${id}`; if (inside) tg.openLink(url); else window.open(url, "_blank", "noopener"); };
 
+  function checked(d) { // "@0"은 첫째 대륙 전체
+    return new Set((d.q || "WW").split(",").flatMap((x) => x[0] === "@" ? (WORLD[x.slice(1)]?.[1] || []).map(([code]) => code) : [x]));
+  }
+
   function gather(d) {
-    const on = (d.q || "WW").split(","), dub = (d.u || "").split(",");
-    const box = el("div", "card ask", "", el("div", "top", "", badge("sparkles", "go"), el("h2", "", "인기 영상 모으기")), el("p", "small cap", "모을 나라 (여러 개 체크)"));
-    const row = el("div", "chips");
+    const on = checked(d), dub = (d.u || "").split(",").filter(Boolean);
+    const box = el("div", "card ask", "", el("div", "top", "", badge("sparkles", "go"), el("h2", "", "인기 영상 모으기")));
+    const row = el("div", "chips"), all = el("div", "chips"), note = el("p", "small");
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", "모을 나라");
-    PLACES.forEach(([code, name]) => {
+    const go = button("체크한 나라 모으기", "primary", () => send(`p:f:${picked(box, "days")[0]}:${[...on].join(",")}`));
+    const tick = (name, is, change, tone = "") => {
       const input = el("input");
-      Object.assign(input, { type: "checkbox", name: "place", value: code, checked: on.includes(code) });
-      row.append(el("label", dub.includes(code) ? "chip tick dub" : "chip tick", "", input, icon("circle-check"), el("span", "", name)));
-    });
-    const go = button("체크한 나라 모으기", "primary", () => send(`p:f:${picked(box, "days")[0]}:${picked(box, "place").join(",")}`));
-    const note = el("p", "small");
-    const count = () => {
-      const n = picked(box, "place").length;
-      go.disabled = !n;
-      note.textContent = n ? `${n}곳에 검색을 ${n * CATS.length}번쯤 씁니다. 하루에 쓸 수 있는 검색이 정해져 있어 네 곳부터는 다 모으지 못할 수 있습니다.` : "나라를 하나 이상 체크해 주세요.";
+      Object.assign(input, { type: "checkbox", checked: is });
+      input.addEventListener("change", () => { change(input.checked); fill(); });
+      return el("label", `chip tick ${tone}`, "", input, icon("circle-check"), el("span", "", name));
     };
-    row.addEventListener("change", count);
-    box.append(row, ...(d.u ? [el("p", "small", "초록 글자는 더빙을 켠 언어의 나라입니다.")] : []),
+    const set = (codes, yes) => codes.forEach((code) => yes ? on.add(code) : on.delete(code));
+    const parts = chips("part", [["pick", "추천"], ...WORLD.map(([name], i) => [i, name])], "pick", "대륙");
+    const fill = () => {
+      const part = picked(parts, "part")[0], whole = WORLD[part];
+      const rows = whole ? whole[1] : PLACES.filter(([code]) => PICKS.includes(code));
+      const codes = rows.map(([code]) => code);
+      all.replaceChildren(tick("전 세계", on.has("WW"), (yes) => set(["WW"], yes)),
+        ...(whole ? [tick(`${whole[0]} 전체 ${codes.length}곳`, codes.every((x) => on.has(x)), (yes) => set(codes, yes))] : []));
+      row.replaceChildren(...rows.map(([code, name, lang]) => tick(name, on.has(code), (yes) => set([code], yes), dub.includes(lang) ? "dub" : "")));
+      WORLD.forEach(([name, list], i) => {
+        const n = list.filter(([code]) => on.has(code)).length;
+        parts.children[i + 1].querySelector("span").textContent = n ? `${name} ${n}` : name;
+      });
+      go.disabled = !on.size;
+      note.textContent = on.size ? `체크한 ${on.size}곳에 검색을 ${on.size * CATS.length}번쯤 씁니다. 하루에 세 곳쯤 모을 수 있고, 내일 다시 누르면 못 모은 나라부터 이어서 모읍니다.` : "나라를 하나 이상 체크해 주세요.";
+    };
+    parts.addEventListener("change", fill);
+    box.append(el("p", "small cap", "대륙"), parts, el("p", "small cap", "모을 나라 (여러 개 체크)"), all, row,
+      ...(dub.length ? [el("p", "small", "초록 글자는 더빙을 켠 언어의 나라입니다.")] : []),
       el("p", "small cap", "기간"), chips("days", [[7, "최근 7일"], [30, "최근 30일"]], d.p ? d.p.d : 30, "기간"), note, el("div", "row", "", go));
-    count();
+    fill();
     return box;
   }
 
   function browse(d) {
-    const p = d.p || { g: (d.q || "WW").split(",")[0], d: 30, k: "1" };
+    const p = d.p || { g: [...checked(d)][0], d: 30, k: "1" };
     const box = el("div", "card ask", "", el("div", "top", "", badge("clapperboard"), el("h2", "", "모은 순위 보기")));
+    const see = el("select", "see"), mine = checked(d);
+    see.setAttribute("aria-label", "볼 나라");
+    const group = (label, rows) => {
+      const g = el("optgroup");
+      g.label = label;
+      g.append(...rows.map(([code, name]) => new Option(name, code, false, code === p.g)));
+      return g;
+    };
+    see.append(group("체크한 나라", PLACES.filter(([code]) => mine.has(code) || code === p.g)));
+    WORLD.forEach(([label, rows]) => { const rest = rows.filter(([code]) => !mine.has(code) && code !== p.g); if (rest.length) see.append(group(label, rest)); });
     const cats = chips("cat", CATS.map(([id, name]) => [id, name]), p.k, "카테고리");
     CATS.forEach(([, , ready], i) => { if (ready) cats.children[i].classList.add("ready"); });
-    box.append(el("p", "small cap", "나라"), chips("see", PLACES, p.g, "나라"), el("p", "small cap", "카테고리 (초록은 장르가 준비된 것)"), cats,
-      el("div", "row", "", button("순위 보기", "", () => send(`p:s:${picked(box, "see")[0]}:${p.d}:${picked(box, "cat")[0] || p.k}`))));
+    box.append(el("p", "small cap", "나라"), see, el("p", "small cap", "카테고리 (초록은 장르가 준비된 것)"), cats,
+      el("div", "row", "", button("순위 보기", "", () => send(`p:s:${see.value}:${p.d}:${picked(box, "cat")[0] || p.k}`))));
     return box;
   }
 
